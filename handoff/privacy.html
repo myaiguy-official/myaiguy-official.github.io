@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How Handoff for Android handles selected files, passphrases and saved copies.">
+<title>Handoff privacy policy</title>
+<style>
+:root {color-scheme:light dark;--paper:#f5faf7;--ink:#122b26;--accent:#006b59;--muted:#45625c;--line:#ccded9}
+@media (prefers-color-scheme:dark) {:root{--paper:#101514;--ink:#e0eee9;--accent:#7ddac4;--muted:#bbd1ca;--line:#304540}}
+body {background:var(--paper);color:var(--ink);font:1.05rem/1.65 system-ui,sans-serif;margin:0}
+main {max-width:42rem;margin:0 auto;padding:clamp(1rem,5vw,3.5rem) 1.35rem 4rem}
+header {border-bottom:1px solid var(--line);padding-bottom:1rem}
+h1,h2 {line-height:1.18;letter-spacing:-.035em}
+h1 {font-size:clamp(2rem,6vw,3.1rem);margin:1rem 0}
+h2 {font-size:1.38rem;color:var(--accent);margin:2.2rem 0 .4rem}
+p {margin:.6rem 0 1rem}
+small {color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>Handoff for Android · Effective December 14, 2026</small>
+<h1>Handoff privacy policy</h1>
+<p>The Handoff app works offline. It has no account, internet permission, ads or analytics. Handoff’s developer receives no files, passphrases or usage reports from the app.</p>
+</header>
+<h2>What the app uses</h2>
+<p>Handoff reads one file you select in the Android picker or share into the app. It uses the name and size for display and checks available metadata for changes during import. Handoff computes a SHA-256 fingerprint for comparison. The document and original filename travel inside the encrypted attachment. The suggested public name is handoff.pgp. The file size and encryption settings are visible. Someone with the attachment and passphrase can recover the document and its name.</p>
+<h2>Private working files</h2>
+<p>Temporary files can contain readable data. Android keeps them in Handoff’s private storage, excluded from app backup and transfer. Handoff discards incomplete candidates. It can retain the selected file for a retry. Choose <strong>Start over</strong> to clear the working session. Idle sessions expire after 10 minutes. If Android interrupts the process, Handoff removes abandoned working files on the next launch. Deletion is best effort and cannot guarantee forensic erasure.</p>
+<h2>Passphrases</h2>
+<p>Handoff uses the passphrase in memory while it processes the file. It does not save it in a file, log or restored screen. Handoff cannot retrieve or reset a lost passphrase. The fictional sample uses a public test value. Never reuse it on a personal document.</p>
+<p>Generation uses a built-in word list and randomness on this device. Only tapping <strong>Copy</strong> puts a generated passphrase on the Android clipboard. Handoff marks it sensitive and never reads the clipboard back. Android, clipboard history or a keyboard may keep a copy after the screen closes. Use a trusted keyboard and store the passphrase securely. For the safest handoff, call a number you already know. Use email or a messaging app only if the file went a different way.</p>
+<h2>Where copies go</h2>
+<p>You choose whether to send an encrypted attachment and which app should receive it. Handoff grants read-only access to an encrypted copy for up to 30 minutes. New opens are refused once the window closes. Android can delay physical cleanup. A recipient that has already opened or copied the file can keep it.</p>
+<p>Saving a decrypted file requires a separate action. Anyone with access to that location can read it. Your selected messaging or storage app can process, sync or keep copies under its own policy. Delete saved files and copies in those apps separately. Clearing Handoff’s storage does not remove originals or copies saved elsewhere.</p>
+<p>After a verified save, Handoff can display the filename returned by the storage provider, including any number added to avoid a duplicate. The app does not keep a list of saved files.</p>
+<h2>Optional desktop recovery</h2>
+<p>The separate offline recovery page opens from disk and processes the file in your browser. It does not send data to a server. Use a trusted copy of the kit. Browsers and extensions can offer to save passphrases and retain download history. Close the page when you finish. Remove any unwanted readable copies separately.</p>
+<h2>Purchases and questions</h2>
+<p>Google Play handles the purchase under its own terms. Handoff does not ask for payment information. To contact Handoff’s developer about privacy, use <strong>App support</strong> on its Google Play listing. Keep files, passphrases and other private information out of support requests.</p>
+</main>
+</body>
+</html>
