@@ -42,7 +42,7 @@
           <a class="primary" href="#setup"><svg aria-hidden="true"><use href="#link"/></svg>Connect an assistant</a>
           <a class="secondary" href="#manual">Manual kits <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <p class="requirements">In the Android app, tap <b>Connect an assistant → Copy setup link</b>.</p>
+        <p class="requirements">Send your assistant the <a href="./AGENTS.md">setup instructions</a> and ask for a pairing request.</p>
         <div class="public-guide" id="guide">
           <div class="guide-label">
             <strong>Public MCP guide · Read-only</strong>
@@ -64,17 +64,17 @@
 
   <main>
     <section id="setup" class="wrap">
-      <div class="eyebrow">Android 0.12.4</div>
-      <h2>Start with a private link</h2>
+      <div class="eyebrow">Android 0.12.5</div>
+      <h2>Pair with an encrypted reply</h2>
       <div class="guide">
         <ol>
           <li>
-            <h3>Copy the link on your phone</h3>
-            <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup link</strong>. This public page has setup instructions and can’t identify your phone.</p>
+            <h3>Ask for a pairing request</h3>
+            <p>Send your assistant the <a href="./AGENTS.md">public setup instructions</a>. Ask for an encrypted pairing request. On your phone, copy the entire request starting with <strong>MAIR1.</strong></p>
           </li>
           <li>
-            <h3>Share it once in a trusted private chat</h3>
-            <p>Ask your assistant to follow the <a href="./AGENTS.md">setup instructions</a>. If it can’t handle the link privately, use local setup instead. <a href="./connect.html">How the link works</a></p>
+            <h3>Send the encrypted reply</h3>
+            <p>Open MyAIGuy Inbox and tap <strong>Connect an assistant → Copy encrypted reply</strong>. Paste the reply starting with <strong>MAIE1.</strong> into the same chat within ten minutes.</p>
           </li>
           <li>
             <h3>Check all three code groups</h3>
@@ -88,7 +88,7 @@
           <details>
             <summary>Run setup on your computer</summary>
             <p>Use Python 3.13 and an MCP client that supports stdio. Save <a href="./setup.py" download>setup.py</a> in a private folder. Open a terminal there. Compare the first command’s SHA-256 result with the value for setup.py in the <a href="./manifest.json">manifest</a>. Stop if they differ.</p>
-            <p>Run one line at a time. Enter the setup link only at the hidden <code>pair</code> prompt. Never include it in a command.</p>
+            <p>Run one line at a time. In Android 0.12.4 or later, use <strong>Copy setup link</strong> only with a confidential input channel. Enter the <a href="./connect.html">private link</a> yourself at the hidden <code>pair</code> prompt. Never include it in a command.</p>
             <h4>Windows · PowerShell</h4>
             <pre><code>Get-FileHash .\setup.py -Algorithm SHA256</code>
 <code>py -3.13 -I -B setup.py check</code>

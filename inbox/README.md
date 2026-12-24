@@ -2,17 +2,17 @@
 
 Get encrypted updates and checklists from any AI assistant, wherever it runs. **Already connected?** Keep your private sender URL, profile and settings unchanged. The public guide is optional.
 
-## Connect with a private link
+## Connect with an encrypted reply
 
-1. In MyAIGuy Inbox for Android 0.12.4, tap **Connect an assistant → Copy setup link**.
-2. Share the complete link once in a trusted private chat. Ask your assistant to follow the [assistant setup instructions](https://myaiguy.com/inbox/AGENTS.md). The [public setup page](https://myaiguy.com/inbox/) alone cannot identify your phone.
+1. Send the [public instructions](https://myaiguy.com/inbox/AGENTS.md) to your trusted assistant. Ask for an encrypted pairing request. Copy its full `MAIR1.` request on your phone.
+2. In MyAIGuy Inbox for Android 0.12.5 or later, tap **Connect an assistant → Copy encrypted reply**. Paste the `MAIE1.` result into the same chat. The sender decrypts it privately. Only the public request and encrypted reply need to pass through the assistant's tools.
 3. Match all three code groups shown by your assistant with the ones on your phone. Tap **Approve assistant** only if they match. The installer waits for approval and verifies the connection. Ask for a test notification if you want one.
 
 **Send with your PC off** using an existing trusted Linux cloud host with Python 3.13, private persistent storage, MCP stdio and scheduled tasks. Use existing free resources. A temporary workspace cannot keep the sender connected.
 
-If your assistant lacks these capabilities or confidential input, [run setup yourself on Windows or Linux](https://myaiguy.com/inbox/#setup). Your machine must be on when sending. Keep control of your computer and never share keys.
+If your assistant lacks a suitable private runtime, [run setup yourself on Windows or Linux](https://myaiguy.com/inbox/#setup). Your machine must be on when sending. Keep control of your computer and never share keys.
 
-Verify [setup.py](https://myaiguy.com/inbox/setup.py) against the SHA-256 in the [manifest](https://myaiguy.com/inbox/manifest.json) before running it. Enter the private link only at the hidden pairing prompt. Never put it in a command, file, log or public tool. Merge the resulting named entry into your MCP settings without replacing other connections.
+Verify [setup.py](https://myaiguy.com/inbox/setup.py) against the SHA-256 in the [manifest](https://myaiguy.com/inbox/manifest.json) before running it. The **Copy setup link** option from Android 0.12.4 still works with a confidential input channel or local hidden prompt. Never put a private link in a command, file, log or public tool. Merge the resulting named entry into your MCP settings without replacing other connections.
 
 ## Add the public guide
 

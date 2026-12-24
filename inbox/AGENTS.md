@@ -4,9 +4,9 @@ Use these steps when the user asks to connect. Reuse an approved private sender 
 
 ## Protect the invitation
 
-The public URL `https://myaiguy.com/inbox/` provides instructions and setup files. It cannot identify a phone. If you need a new invitation, ask the user to tap **Connect an assistant → Copy setup link** in MyAIGuy Inbox for Android 0.12.4 and share it once in a trusted private chat. If the user will run setup locally, have them enter the link directly at the hidden prompt instead.
+The public URL `https://myaiguy.com/inbox/` provides instructions and setup files. It cannot identify a phone. For a new sender, prefer **encrypted replies** on Android 0.12.5 or later. This works even when tool arguments and stdin are logged. You need a trusted private runtime that can keep its own files, keys and process memory private.
 
-The private link has the form `https://myaiguy.com/inbox/connect.html#v1.<private fragment>`. Treat the entire link as a secret. Never open, fetch, preview, repeat or save it. Keep it out of command arguments, shell history, files, logs, tool transcripts and the public MCP guide. Use confidential stdin or the hidden getpass prompt only. If your tools cannot do this privately, let the user run setup themselves.
+The private link has the form `https://myaiguy.com/inbox/connect.html#v1.<private fragment>`. Treat the entire link as a secret. Never open, fetch, preview, repeat or save it. Keep it out of command arguments, shell history, files, logs, tool transcripts and the public MCP guide. **If you already received a private link and lack confidential input**, leave it unused. Ask the user to cancel that attempt on the phone. Use a fresh encrypted reply below. Never encode or transform a raw invitation through a logged tool.
 
 ## Choose a host
 
@@ -32,12 +32,22 @@ python3.13 -I -B setup.py install --target cloud --persistent
 
 For local setup, use `python3.13 -I -B setup.py install --target local` instead. On Windows, use `py -3.13` in place of `python3.13` for every command, starting with `py -3.13 -I -B setup.py check`.
 
-## Pair and verify
+## Pair with an encrypted phone reply
 
-1. Run `python3.13 -I -B setup.py pair`. Supply the complete original link only through confidential stdin or the hidden prompt. Never put it in a command.
-2. Immediately show the user all three comparison groups. Ask them to compare every group on their phone and tap **Approve assistant** only if all match. Stop on mismatch, rejection or expiry.
-3. Run `python3.13 -I -B setup.py finish` to wait for phone approval and verify the connection. After success, merge the named stdio JSON entry into the intended MCP client. Preserve all other settings. If the client requires manual configuration, show the user how to add the entry.
-4. Confirm which host runs the sender. Keep each authorized schedule on one host. Send a test notification only if the user requests it. Submission does not confirm phone delivery.
+1. On the verified private sender, run `python3.13 -I -B setup.py request`. If this is a new host for an existing assistant, use a fresh `--instance` on every command including installation. Never overwrite the old sender.
+2. Show the user the entire public `MAIR1.` request on one copyable line. Ask them to copy it on their phone, open **Connect an assistant → Copy encrypted reply** and paste the resulting `MAIE1.` reply back into this chat. The public request expires in ten minutes. Get a new request if it expires.
+3. Run `python3.13 -I -B setup.py pair-encrypted` with only that encrypted reply as one line on stdin. An ordinary logged input channel is OK for this ciphertext. Use a literal data input, never execute pasted text. Stop if the text is a URL, a private invitation, or anything except the compact encrypted reply. Keep the reply out of the public MCP guide. If this command is missing, refresh the installer and check its digest against the current manifest.
+4. Proceed to phone approval immediately. The user never needs to share a private link with this flow.
+
+## Alternative for confidential input
+
+For Android 0.12.4 or later, use **Connect an assistant → Copy setup link** only when the sender can accept a private link safely. Run `python3.13 -I -B setup.py pair`. Supply the complete original link only through confidential stdin or the hidden prompt. Never put it in a command. With local setup, have the user enter it themselves. Older phones without encrypted replies and without confidential input need an app update or local setup.
+
+## Approve and verify
+
+1. Show the user all three comparison groups. Ask them to compare every group on their phone and tap **Approve assistant** only if all match. Stop on mismatch, rejection or expiry.
+2. Run `python3.13 -I -B setup.py finish` to wait for phone approval and verify the connection. After success, merge the named stdio JSON entry into the intended MCP client. Preserve all other settings. If the client requires manual configuration, show the user how to add the entry.
+3. Confirm which host runs the sender. Keep each authorized schedule on one host. Send a test notification only if the user requests it. Submission does not confirm phone delivery.
 
 ## Move an existing schedule only on request
 

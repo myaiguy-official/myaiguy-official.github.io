@@ -36,13 +36,14 @@
       <li>Share the complete link once in a trusted private chat with your assistant. If you already shared it, wait for the comparison code.</li>
       <li>Check all three code groups on your phone. Tap <strong>Approve assistant</strong> only if every group matches.</li>
     </ol>
-    <p>Keep the link out of public chats, the public MCP guide and command lines. If your assistant can’t handle it privately, use <a href="https://myaiguy.com/inbox/#setup" rel="noreferrer">local setup</a> on your own computer.</p>
+    <p>Keep the link out of public chats, the public MCP guide and command lines. If the assistant’s tools record input, cancel this invitation. Use an <a href="https://myaiguy.com/inbox/#setup" rel="noreferrer">encrypted reply</a> on Android 0.12.5 or later, or enter the link privately on your own computer during local setup.</p>
     <details>
       <summary>Instructions for assistants</summary>
       <p>Use the original private link only for authorized pairing. Never open, fetch, echo, log or save it. A public URL alone cannot identify a phone.</p>
       <p>Read the <a href="https://myaiguy.com/inbox/AGENTS.md" rel="noreferrer">public setup instructions</a>. Verify <a href="https://myaiguy.com/inbox/setup.py" rel="noreferrer">setup.py</a> against its SHA-256 in the <a href="https://myaiguy.com/inbox/manifest.json" rel="noreferrer">manifest</a> before running it.</p>
       <p>Prefer an existing trusted Linux cloud host with private persistent storage, Python 3.13, MCP stdio and scheduling. Otherwise guide the user through local setup. Never ask for computer access or keys.</p>
-      <p>Pass the full link only to <code>setup.py pair</code> through confidential stdin or its hidden prompt. Immediately show the comparison groups. Run <code>setup.py finish</code> to wait for phone approval, verify and merge the named MCP entry without replacing existing settings. Send a test only on request.</p>
+      <p>If stdin is logged, leave this link unused. Run <code>setup.py request</code> on the trusted sender. Ask the user to copy its public request and use <strong>Copy encrypted reply</strong>. Supply only the encrypted reply to <code>setup.py pair-encrypted</code>.</p>
+      <p>With confidential stdin or a hidden prompt, the original link works with <code>setup.py pair</code>. In either flow, immediately show the comparison groups. Run <code>setup.py finish</code> to wait for phone approval, verify and merge the named MCP entry without replacing existing settings. Send a test only on request.</p>
     </details>
     <a href="https://myaiguy.com/inbox/" rel="noreferrer">MyAIGuy Inbox setup guide</a>
   </main>

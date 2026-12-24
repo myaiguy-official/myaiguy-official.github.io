@@ -198,13 +198,26 @@ def setup_input():
     return link
 
 
+def encrypted_input():
+    """Read only a phone-encrypted response. Never treat a raw invitation as a fallback."""
+    problem = "Use the MAIE1 encrypted reply from the phone. Do not enter a private link here."
+    if sys.stdin.isatty():
+        print(problem, file=sys.stderr, flush=True)
+    line = sys.stdin.buffer.readline(8195)
+    reply = line.removesuffix(b"\n").removesuffix(b"\r")
+    setup_require(300 <= len(reply) <= 8192 and re.fullmatch(
+        rb"MAIE1\.[A-Za-z0-9_-]+\.\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", reply), problem)
+    return reply.decode("ascii")
+
+
 def setup_main():
     os.umask(0o077)
     logging.disable(logging.CRITICAL)
     # Accept only known actions. Do not echo unrecognized arguments or input.
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.error = lambda *_: (_ for _ in ()).throw(SetupError("Check the command. Never put links in arguments."))
-    parser.add_argument("action", choices=["check", "install", "pair", "finish", "_prepare"])
+    parser.add_argument("action", choices=["check", "install", "request", "pair-encrypted",
+                                           "pair", "finish", "_prepare"])
     parser.add_argument("--instance", default="main")
     parser.add_argument("--target", choices=["cloud", "local"])
     parser.add_argument("--persistent", action="store_true")
@@ -217,6 +230,7 @@ def setup_main():
         print(json.dumps({"platform": sys.platform, "python": "3.13",
                           "cloudCandidate": sys.platform == "linux", "localCandidate": True,
                           "existingDirectory": os.path.lexists(root),
+                          "pairing": {"loggedInput": ["request", "pair-encrypted"], "privateInput": ["pair"]},
                           "confirm": ["trusted private account", "durable home", "MCP stdio",
                                       "outbound HTTPS", "cloud schedule", "no new charges"],
                           "fallback": LOCAL_HELP}))
@@ -224,7 +238,8 @@ def setup_main():
     if args.action == "install":
         setup_require(args.target is not None, "Choose --target cloud --persistent or --target local.")
         setup_install(root, kit, args.target, args.persistent)
-        print("Installation ready. Keep existing entries. Run pair with a fresh private phone link.")
+        print("Installation ready. Keep existing entries. Run request for an encrypted phone reply. "
+              "Only use pair if private input is available.")
         return 0
     setup_check_path(root, private=True)
     setup_files(root, kit)
@@ -241,8 +256,15 @@ def setup_main():
         from inbox_mcp import Inbox
         from mcp_server import make_server
         make_server(Inbox())
-    elif args.action == "pair":
-        code = pair_sender(folder, setup_input(), CLIENT_SHA)
+    elif args.action == "request":
+        print(setup_request(folder), flush=True)
+        print("Copy the public request above. On Android 0.12.5 or later, tap Connect an assistant "
+              "> Copy encrypted reply. Supply only that MAIE1 reply to pair-encrypted.")
+    elif args.action in ("pair", "pair-encrypted"):
+        if args.action == "pair-encrypted":
+            code = pair_encrypted(folder, encrypted_input(), CLIENT_SHA)
+        else:
+            code = pair_sender(folder, setup_input(), CLIENT_SHA)
         print("Compare all three groups on the phone:", code, flush=True)
         print("If they match, tap Approve assistant. Run finish now to wait for approval.")
     else:
@@ -416,27 +438,33 @@ def _link_connection(root, item):
     return folder, state
 
 
-def _link_reserve(folder, config, data, pin):
+def _link_check_previous(config, previous, same=False):
+    """Never supersede a verified connection, including a partially committed grant."""
     import assistant
     import cloud
     root, origin, api = config
+    _link_check(not previous["verified"] and (same or previous["expires"] <= time.time()))
+    if os.path.lexists(root / ("mcp-" + previous["profile"])):
+        old, state = _link_connection(root, previous)
+        _link_check(not state["verified"])
+        if not same:
+            base = assistant._base(old, origin, api, state["invite"])
+            suffix = ".dpapi" if os.name == "nt" else ".vault"
+            identity = old / "cloud-senders" / ("source-" + base[-1]) / ("identity" + suffix)
+            if os.path.lexists(identity):
+                with cloud._session(*base) as (_, record, _):
+                    _link_check("token" not in record and not record.get("assistant_bound"))
+
+
+def _link_reserve(folder, config, data, pin):
+    root = config[0]
     digest = hashlib.sha256(data["invite"].encode("ascii")).hexdigest()
     previous = _link_binding(folder) if binding_exists(folder) else None
     if previous:
-        _link_check(previous["client"] == pin and not previous["verified"])
+        _link_check(previous["client"] == pin)
         same = hmac.compare_digest(previous["digest"], digest)
-        _link_check(previous["expires"] == data["expires"] if same else previous["expires"] <= time.time())
-        if os.path.lexists(root / ("mcp-" + previous["profile"])):
-            old, state = _link_connection(root, previous)
-            _link_check(not state["verified"])
-            if not same:
-                # A crash could have committed the grant just before marking the connection verified.
-                base = assistant._base(old, origin, api, state["invite"])
-                suffix = ".dpapi" if os.name == "nt" else ".vault"
-                identity = old / "cloud-senders" / ("source-" + base[-1]) / ("identity" + suffix)
-                if os.path.lexists(identity):
-                    with cloud._session(*base) as (_, record, _):
-                        _link_check("token" not in record and not record.get("assistant_bound"))
+        _link_check(not same or previous["expires"] == data["expires"])
+        _link_check_previous(config, previous, same)
         if same:
             return previous["profile"]
     # Never attach a setup link to a pre-existing operator or assistant profile.
@@ -493,6 +521,133 @@ def pair_sender(folder: Path, link: str, client_sha: str) -> str:
             code = result["comparison"]
             _link_check(re.fullmatch(r"[0-9A-F]{4}( [0-9A-F]{4}){2}", code) and time.time() < data["expires"])
             return code
+
+
+@contextmanager
+def _request_store(folder):
+    """One protected record per installation, usable before client registration exists."""
+    import storage
+    _link_check(folder.is_absolute() and folder.name == "private"
+                and Path(os.environ["MYAIGUY_PUBLIC_CLIENT"]) == folder / "public-client.json")
+    purpose = "myaiguy/invitation/v1/" + hashlib.sha256(os.fsencode(folder)).hexdigest()
+    if os.name == "nt":
+        # The kit's normal DPAPI entropy includes metadata supplied by the invitation.
+        # Use independent current-user DPAPI entropy for this pre-registration key.
+        import win32crypt
+        storage._plain(folder, True)
+        storage._private(folder)
+        lock = folder
+        path = folder / "request.dpapi"
+        entropy = purpose.encode("ascii")
+
+        def load():
+            encrypted = _link_decode(_link_read(path)["protected"])
+            _, raw = win32crypt.CryptUnprotectData(encrypted, entropy, None, None, 1)
+            return json.loads(raw.decode("ascii"), object_pairs_hook=_link_unique)
+
+        def save(value):
+            encrypted = win32crypt.CryptProtectData(_link_json(value), None, entropy, None, None, 1)
+            encoded = base64.urlsafe_b64encode(encrypted).rstrip(b"=").decode("ascii")
+            _link_save(path, {"protected": encoded}, replace=True)
+    else:
+        # host.verify() locks the state root during pairing. Use a distinct lock here.
+        base = storage.base()
+        _link_check(base == folder.parent / "state"
+                    and Path(os.environ["MYAIGUY_KEY_FILE"]) == folder / "master.key")
+        lock = storage.ensure_folder(base / "requests")
+        path = lock / "request.vault"
+
+        def load():
+            return storage._read(path, purpose)
+
+        def save(value):
+            storage._write(path, value, purpose)
+
+    with storage._locked(lock):
+        record = None
+        if os.path.lexists(path):
+            record = load()
+            _link_check(isinstance(record, dict) and type(record.get("expires")) is int)
+            remaining = record["expires"] - time.time()
+            _link_check(remaining <= _LINK_WINDOW)
+            if remaining <= 0:
+                if record != {"expires": 0}:
+                    save({"expires": 0})
+                record = None
+        yield record, save
+
+
+def _request_available(folder):
+    if binding_exists(folder):
+        previous = _link_binding(folder)
+        _link_check(not previous["verified"] and previous["expires"] <= time.time())
+        _link_check_previous(_link_config(folder, previous["client"]), previous)
+
+
+def setup_request(folder: Path) -> str:
+    """Return only a disposable public encryption key and its original deadline."""
+    import sealed
+    with _link_safe(), _request_store(folder) as (record, save):
+        _request_available(folder)
+        if record is None:
+            record = {"expires": int(time.time()) + _LINK_WINDOW,
+                      "key": sealed.generate_key().export_private(as_dict=True)}
+            save(record)
+        _link_check(set(record) == {"expires", "key"} and record["expires"] > time.time())
+        key = sealed.jwk.JWK(**record["key"])
+        _link_check(key.has_private)
+        public = sealed.public_key(key.export_public(as_dict=True))
+        encoded = base64.urlsafe_b64encode(_link_json(public.export_public(as_dict=True)))
+        return "MAIR1." + str(record["expires"]) + "." + encoded.rstrip(b"=").decode("ascii")
+
+
+def _open_invitation(key, wire):
+    import sealed
+    parts = wire.split(".")
+    _link_check(key.has_private and len(parts) == 5 and not parts[1] and len(parts[0]) <= 1536)
+    header = json.loads(_link_decode(parts[0]).decode("utf-8"), object_pairs_hook=_link_unique)
+    _link_check(isinstance(header, dict) and set(header) == {"alg", "enc", "typ", "kid", "epk"}
+                and header["alg"] == "ECDH-ES" and header["enc"] == "A256GCM"
+                and header["typ"] == "myaiguy-invite-v1"
+                and hmac.compare_digest(header["kid"], key.thumbprint()))
+    ephemeral = sealed.public_key(header["epk"])
+    _link_check(ephemeral.thumbprint() != key.thumbprint() and len(_link_decode(parts[2])) == 12
+                and len(_link_decode(parts[3])) <= 4096 and len(_link_decode(parts[4])) == 16)
+    packet = sealed.jwe.JWE(algs=["ECDH-ES", "A256GCM"])
+    packet.deserialize(wire, key=key)
+    return packet.payload.decode("ascii")
+
+
+def pair_encrypted(folder: Path, reply: str, client_sha: str) -> str:
+    """Only ciphertext crosses the tool boundary. Retrying never starts a second claim."""
+    import sealed
+    with _link_safe(), _request_store(folder) as (record, save):
+        _link_check(record is not None and isinstance(reply, str) and len(reply) <= 8192
+                    and reply.startswith("MAIE1."))
+        digest = hashlib.sha256(reply.encode("ascii")).hexdigest()
+        if "digest" in record:
+            _link_check(hmac.compare_digest(record["digest"], digest))
+            if "comparison" in record:
+                # A lost console response can be retried without decrypting or claiming again.
+                binding = _link_binding(folder)
+                _link_check(not binding["verified"] and binding["client"] == client_sha
+                            and binding["profile"] == record["profile"]
+                            and binding["expires"] >= record["expires"] > time.time()
+                            and re.fullmatch(r"[0-9A-F]{4}( [0-9A-F]{4}){2}", record["comparison"]))
+                return record["comparison"]
+        else:
+            _request_available(folder)
+        link = _open_invitation(sealed.jwk.JWK(**record["key"]), reply[6:])
+        data = _link_parse(link, client_sha)
+        expires = min(record["expires"], data["expires"])
+        _link_check(expires > time.time())
+        if "digest" not in record:
+            # Bind a transient failure to this exact ciphertext before any network operation.
+            save(dict(record, digest=digest, expires=expires))
+        comparison = pair_sender(folder, link, client_sha)
+        # Replace the key atomically. No copy of the invitation is needed in this record.
+        save(dict(digest=digest, comparison=comparison, profile=sender_profile(folder), expires=expires))
+        return comparison
 
 
 def _link_wait(config, item):
