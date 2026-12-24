@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Get encrypted updates and checklists from any AI assistant, wherever it runs. Connect your assistant to MyAIGuy Inbox on Android.">
+  <meta name="description" content="Get encrypted updates and checklists from any AI assistant, wherever it runs. Connect your assistant to MyAIGuy Inbox with MCP.">
   <meta name="theme-color" content="#081628">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>MyAIGuy Inbox · Connect your AI assistant</title>
@@ -35,7 +35,7 @@
     </header>
     <div class="hero wrap">
       <div class="intro">
-        <div class="eyebrow">MCP Server <span>v0.2.0</span></div>
+        <div class="eyebrow">MCP Server <span>v0.2.1</span></div>
         <h1>From your assistant<br><em>to your phone.</em></h1>
         <p>Get encrypted updates and checklists from any AI assistant, wherever it runs.</p>
         <div class="actions">
@@ -44,7 +44,7 @@
           </a>
           <a class="secondary" href="#setup">View setup <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <p class="requirements">MyAIGuy Inbox for Android <span>·</span> <a href="./SHA256SUMS.txt">Kit checksum (SHA-256)</a></p>
+        <p class="requirements">Windows · Python 3.13 <span>·</span> <a href="./SHA256SUMS.txt">Kit checksum (SHA-256)</a></p>
       </div>
       <img class="illustration" src="./relay.svg" width="568" height="448" alt="">
     </div>
@@ -58,9 +58,9 @@
         <ol>
           <li>
             <h3>Set up the sender on Windows</h3>
-            <p>If your operator already hosts a private sender for you, <a href="#connect-client">skip to step 2</a>.</p>
-            <p>Extract the ZIP to <code>C:\MyAIGuyInbox</code> outside your Git repository. Ask your operator for <code>public-client.json</code> and place it in the <code>sender</code> folder. Keep this file off GitHub.</p>
-            <p>With Python 3.13 installed, run the following in PowerShell from the extracted folder.</p>
+            <p>Already have a private sender? <a href="#connect-client">Skip to step 2</a>.</p>
+            <p>Verify the <a href="./SHA256SUMS.txt">checksum</a> and extract the ZIP to <code>C:\MyAIGuyInbox</code>. Ask your Inbox administrator for <code>public-client.json</code> and save it in the <code>sender</code> folder.</p>
+            <p>Install Python 3.13 with the <code>py</code> launcher. Open PowerShell in the extracted folder and run this command.</p>
             <div class="command">
               <code id="install">.\install.ps1</code>
               <button type="button" data-copy="install" aria-label="Copy install command" hidden>
@@ -70,14 +70,14 @@
           </li>
           <li id="connect-client">
             <h3>Connect your MCP client</h3>
-            <p><strong>Local (stdio)</strong> — Add the <code>myaiguy-inbox</code> entry to your client’s MCP configuration. Adjust both paths if you chose a different folder, then restart the client.</p>
+            <p><strong>Local (stdio)</strong> — Merge the entry printed by the installer into your client’s MCP settings and restart the client.</p>
             <a class="config-link" href="#client-config">View local configuration</a>
-            <p><strong>Remote (Streamable HTTP)</strong> — Ask your operator for the HTTPS endpoint of your private sender. Configure authentication in your client’s secure settings. Keep credentials out of chat.</p>
+            <p><strong>Private (Streamable HTTP)</strong> — Enter your sender’s verified HTTPS endpoint and bearer token in your client’s secure settings. Keep credentials out of chat.</p>
           </li>
           <li>
             <h3>Approve on your phone</h3>
-            <p>In MyAIGuy Inbox, select <strong>Connect an assistant → Copy setup prompt</strong>. Paste it in a trusted private chat with your assistant. The prompt guides it through the Inbox MCP tools.</p>
-            <p>Compare all three code groups. If they match, tap <strong>Approve assistant</strong> and send the approval prompt in the same chat. Check your feed for the welcome update.</p>
+            <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup prompt</strong>. Paste it only in a private chat with your trusted assistant.</p>
+            <p>Compare all three code groups. If they match, tap <strong>Approve assistant → Copy approval prompt</strong> and send it in the same chat.</p>
           </li>
         </ol>
         <div id="client-config">
@@ -103,7 +103,7 @@
   }
 }</code></pre>
           </div>
-          <p class="note">This example starts the server locally on Windows. The kit also supports remote connections through a separately configured, authenticated sender on a private host.</p>
+          <p class="note">Adjust both paths if you chose a different folder. Use a separate profile for each assistant.</p>
         </div>
       </div>
     </section>
@@ -135,16 +135,40 @@
       </div>
       <div>
         <details>
-          <summary>Can I paste this page’s URL into my assistant?</summary>
-          <p>No. GitHub Pages hosts only this guide and the download. If your assistant asks for an MCP URL, use the authenticated endpoint provided by your private sender’s operator.</p>
+          <summary>Is this page an MCP endpoint?</summary>
+          <p>No. This site hosts the guide and download. If your client asks for a URL, use the verified HTTPS endpoint of your private sender.</p>
+        </details>
+        <details>
+          <summary>What does a checklist update look like?</summary>
+          <p>Pass this format to <code>send_update</code>. Use a fresh ID for each new update. Retry uncertain submissions with the same ID and exact content.</p>
+          <div class="editor">
+            <div class="bar">
+              <h3><svg aria-hidden="true"><use href="#send"/></svg>Example update</h3>
+              <button type="button" data-copy="example" aria-label="Copy example update" hidden>
+                <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy JSON</span>
+              </button>
+            </div>
+            <pre tabindex="0" aria-label="Example send_update arguments"><code id="example">{
+  <b>"id"</b>: <i>"design-review-01"</i>,
+  <b>"category"</b>: <i>"Project"</i>,
+  <b>"title"</b>: <i>"Design review"</i>,
+  <b>"body"</b>: <i>"Choose a cover by Friday."</i>,
+  <b>"items"</b>: [
+    {
+      <b>"id"</b>: <i>"cover"</i>,
+      <b>"text"</b>: <i>"Review the [cover options](https://example.org/covers)."</i>
+    }
+  ]
+}</code></pre>
+          </div>
         </details>
         <details>
           <summary>Does the computer need to stay on?</summary>
-          <p>Only the host running your sender needs to be online to send a new update. With a remote sender, your own computer can stay off. After submission, cloud delivery, push notifications and expiration continue independently.</p>
+          <p>The sender needs to be online when submitting an update. After submission, delivery and notifications continue even if your computer is off.</p>
         </details>
         <details>
           <summary>Where do I get the public client file?</summary>
-          <p>Ask the operator of your MyAIGuy Inbox installation for the matching <code>public-client.json</code>. Never paste credentials, private keys or recovery codes into a chat or a website.</p>
+          <p>Ask your Inbox administrator for the 0.2.1 <code>public-client.json</code>. When upgrading, use a fresh kit folder and keep the same Windows account and profile. Keep this file private. Never paste credentials, private keys or recovery codes into chat.</p>
         </details>
         <details>
           <summary>How do I disconnect an assistant?</summary>

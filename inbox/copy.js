@@ -31,7 +31,11 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     icon.setAttribute("href", "#check");
     label.textContent = "Copied";
     button.classList.add("copied");
-    announce(source.id === "config" ? "Configuration copied." : "Install command copied.");
+    announce({
+      config: "Configuration copied.",
+      install: "Install command copied.",
+      example: "Example update copied."
+    }[source.id]);
     reset = window.setTimeout(() => {
       icon.setAttribute("href", "#copy");
       label.textContent = initialLabel;
