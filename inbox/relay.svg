@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 448" width="568" height="448" fill="none" font-family="Segoe UI,Arial,sans-serif">
+  <title>An encrypted update travels from an assistant to MyAIGuy Inbox</title>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#37efd9" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#37efd9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1=".1" y1="0" x2=".84" y2="1">
+      <stop stop-color="#cef6ff"/><stop offset=".11" stop-color="#5484a6"/>
+      <stop offset=".3" stop-color="#285472"/><stop offset=".52" stop-color="#97bdcf"/>
+      <stop offset=".68" stop-color="#254568"/><stop offset=".92" stop-color="#668fa5"/>
+      <stop offset="1" stop-color="#9ccce2"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".12" y1="0" x2=".82" y2="1">
+      <stop stop-color="#203e59"/><stop offset=".36" stop-color="#112941"/><stop offset="1" stop-color="#0b1c32"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#246480"/><stop offset=".53" stop-color="#103653"/><stop offset="1" stop-color="#0d233f"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#efffff"/><stop offset=".44" stop-color="#7ffff1"/><stop offset="1" stop-color="#50c9eb"/>
+    </linearGradient>
+    <linearGradient id="paper" x1=".5" y1="0" x2=".58" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#eff7fc"/>
+    </linearGradient>
+    <filter id="shadow" x="-35%" y="-30%" width="170%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#010f23" flood-opacity=".54"/>
+    </filter>
+    <filter id="bloom" x="-64%" y="-80%" width="228%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <path id="spark" d="M0-23C3-7 7-3 22 0 7 3 3 7 0 23-3 7-7 3-22 0-7-3-3-7 0-23Z"/>
+    <path id="wire" d="M124 217H144Q160 217 160 201V187Q160 171 176 171H250"/>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="5" r=".9" fill="#81cde8" opacity=".35"/>
+    </pattern>
+  </defs>
+
+  <!-- Subtle concentric traces and connection points. -->
+  <ellipse cx="337" cy="216" rx="230" ry="215" fill="url(#halo)"/>
+  <g stroke="#70d9f2" stroke-width="1">
+    <ellipse cx="339" cy="225" rx="218" ry="165" opacity=".16" transform="rotate(-21 339 225)"/>
+    <ellipse cx="339" cy="225" rx="225" ry="174" opacity=".2" transform="rotate(-21 339 225)" stroke-dasharray="2 7"/>
+    <path d="M50 152H95Q107 152 114 142L149 97Q156 87 169 87H276M34 286H121Q133 286 142 295L203 356Q212 365 225 365H306" opacity=".2"/>
+    <path d="M56 302H116Q127 302 135 310L191 366Q201 376 214 376H291M125 109L149 78Q157 68 169 68H250" opacity=".1"/>
+  </g>
+  <g fill="#71daec">
+    <circle cx="50" cy="152" r="2.4" opacity=".52"/><circle cx="34" cy="286" r="2.3" opacity=".52"/>
+    <circle cx="202" cy="87" r="3"/><circle cx="202" cy="87" r="8" opacity=".16"/>
+    <circle cx="166" cy="319" r="3"/><circle cx="166" cy="319" r="8" opacity=".15"/>
+    <circle cx="519" cy="100" r="2.7"/><circle cx="519" cy="100" r="8" opacity=".2"/>
+  </g>
+  <path d="M36 68H118V136H36ZM35 317H133V387H35Z" fill="url(#dots)" opacity=".65"/>
+
+  <!-- AI assistant. -->
+  <circle cx="86" cy="217" r="85" fill="url(#halo)" opacity=".74"/>
+  <use href="#wire" stroke="#54f7e9" stroke-width="5" opacity=".42" filter="url(#bloom)"/>
+  <use href="#wire" stroke="#74f8e7" stroke-width="2.2"/>
+  <g filter="url(#shadow)">
+    <rect x="46" y="176" width="82" height="82" rx="23" fill="url(#tile)" stroke="url(#ice)" stroke-width="1.5"/>
+    <rect x="50" y="180" width="74" height="74" rx="20" stroke="#9defff" stroke-opacity=".18"/>
+    <g fill="url(#ice)">
+      <use href="#spark" transform="translate(83 220)"/>
+      <use href="#spark" transform="translate(102 201) scale(.42)"/>
+      <use href="#spark" transform="translate(103 236) scale(.25)"/>
+    </g>
+  </g>
+  <text x="87" y="279" text-anchor="middle" fill="#d1ebfc" font-size="14" font-weight="600">Assistant</text>
+  <circle cx="196" cy="171" r="21" fill="#0b2a40" stroke="#66ede2" stroke-width="1.4"/>
+  <g stroke="#88fff0" stroke-width="1.8">
+    <path d="M191 169v-3a5 5 0 0 1 10 0v3"/><rect x="188" y="169" width="16" height="12" rx="3"/>
+    <path d="M196 174v2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Handset, edge controls and screen. -->
+  <g filter="url(#shadow)">
+    <rect x="270" y="95" width="6" height="51" rx="3" fill="url(#rim)"/>
+    <rect x="483" y="90" width="6" height="34" rx="3" fill="url(#rim)"/>
+    <rect x="273" y="19" width="213" height="408" rx="36" fill="#071321" stroke="url(#rim)" stroke-width="3"/>
+    <rect x="275.5" y="21.5" width="208" height="403" rx="33" stroke="#91cbe4" stroke-opacity=".33"/>
+    <rect x="281" y="27" width="197" height="392" rx="28" fill="url(#glass)" stroke="#41617d" stroke-width=".75"/>
+  </g>
+  <path d="M355 23H403" stroke="#324d61" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="379.5" cy="42" r="5.5" fill="#040e18" stroke="#34536c"/>
+  <circle cx="379.5" cy="42" r="2.2" fill="#193049"/>
+  <circle cx="380.5" cy="41" r=".8" fill="#507998"/>
+  <text x="301" y="46" fill="#e4f2fc" font-size="10.5" font-weight="600">9:41</text>
+  <g stroke="#d4e8fa" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M423 45v-1m3 1v-3m3 3v-5m3 5v-7" stroke-width="1.7"/>
+    <path d="M436 40q5-4 10 0m-8 2q3-2.5 6 0m-4 2h2" stroke-width="1.4"/>
+    <rect x="450" y="38" width="11" height="7" rx="1.5"/><path d="M463 40v3"/>
+  </g>
+  <path d="M452 40h7v3h-7z" fill="#d4e8fa"/>
+  <g transform="translate(289 58) scale(.39)">
+    <path fill="#67f4e9" d="M34 28h46l-7 12H27z"/>
+    <path fill="#46c7ff" d="M27 47h26l-7 12H27z"/>
+    <path fill="#fff" d="M59 47h23v24l-8 9H26l7-12h36v-9H52z"/>
+  </g>
+  <text x="329" y="86" fill="#f7fcff" font-size="21" font-weight="650" letter-spacing="-.7">Inbox</text>
+  <g stroke="#b5d5ed" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="442" y="70" width="19" height="5" rx="1"/><path d="M444 75v11h15V75m-10 4h5"/>
+  </g>
+  <rect x="295" y="99" width="56" height="3" rx="1.5" fill="#67efe7"/>
+  <rect x="361" y="99" width="102" height="3" rx="1.5" fill="#5481a4" opacity=".36"/>
+  <rect x="293" y="333" width="173" height="66" rx="12" fill="#213952" stroke="#35526c"/>
+  <circle cx="310" cy="357" r="6.4" stroke="#71dafd" stroke-width="1.3"/>
+  <path d="M310 357v3m0-6h.1" stroke="#71dafd" stroke-linecap="round" stroke-width="1.5"/>
+  <text x="323" y="361" font-size="11.7" font-weight="600" fill="#9de4ff">Information</text>
+  <path d="M306 375H450M306 386H389" stroke="#a4bdd1" stroke-opacity=".43" stroke-width="4" stroke-linecap="round"/>
+  <path d="M346 411H413" stroke="#a7c3d8" stroke-width="3.3" stroke-linecap="round"/>
+
+  <!-- The expanded update is the focal point. -->
+  <g filter="url(#shadow)">
+    <rect x="235" y="116" width="289" height="211" rx="19" stroke="#c0e4f6" stroke-width="1.3" fill="url(#paper)"/>
+  </g>
+  <rect x="252" y="133" width="71" height="24" rx="8" fill="#ccf5ef"/>
+  <path d="m262 142 2 2 4-4m-6 9 2 2 4-4m3-5h5m-5 7h5" stroke="#087779" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#0d253b">
+    <text x="281" y="149.5" fill="#006e70" font-size="12" font-weight="650">Tasks</text>
+    <text x="332" y="149.5" font-size="13.2" font-weight="600">From Atlas</text>
+    <text x="507" y="149.5" font-size="12" text-anchor="end" fill="#516478">9:41 AM</text>
+    <text x="253" y="185" font-size="20" font-weight="680" letter-spacing="-.5">Morning briefing</text>
+    <text x="253" y="206" font-size="13.5" fill="#496079">Two updates on today’s launch.</text>
+    <path d="M253 220H506M253 260H506" stroke="#d7e5ee"/>
+    <rect x="254" y="231" width="17" height="17" rx="4" fill="#00797d"/>
+    <path d="m258 239 3 3 6-6" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="282" y="244.5" fill="#5b7286" font-size="14.3" text-decoration="line-through">Confirm the meeting time</text>
+    <rect x="255" y="273" width="15" height="15" rx="3" stroke="#59768a" stroke-width="1.7" fill="none"/>
+    <text x="282" y="285.5" font-size="14.6" font-weight="550">Review the final proposal</text>
+    <text x="282" y="307" font-size="13.7" font-weight="600" fill="#006d79" text-decoration="underline">Open email</text>
+    <path d="M363 305l9-9m-7 0h7v7" stroke="#006d79" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
