@@ -3,7 +3,7 @@ import argparse
 import getpass
 import hashlib
 import hmac
-from http.client import HTTPSConnection
+import socket
 from io import BytesIO
 import json
 import logging
@@ -19,7 +19,12 @@ import warnings
 from zipfile import ZipFile
 
 ROOT_URL = "https://myaiguy.com/inbox/"
-KIT_HASHES = {'myaiguy-inbox-mcp.zip': '9bc16221f15bc4c514c1fe8fa6a958c6332223b11e23d385259f9159c74200a6', 'myaiguy-inbox-cloud.zip': 'bee165b3b40ac8420289111a7831de500d50c7e5c7d07063f5c8561916948779'}
+KIT_HASHES = {'myaiguy-inbox-mcp.zip': '86a2873d167e63583705f1ce3ce8b97aa5e4726412359161d69285cc436028cf', 'myaiguy-inbox-cloud.zip': 'f758283b51cec16a17741b3f46ce57c4be8838a65da8674cec60363882fa5318'}
+# These pins apply only to installed copies. New downloads must match the current manifest.
+PREVIOUS_INSTALLS = {
+    "myaiguy-inbox-cloud.zip": "bee165b3b40ac8420289111a7831de500d50c7e5c7d07063f5c8561916948779",
+    "myaiguy-inbox-mcp.zip": "9bc16221f15bc4c514c1fe8fa6a958c6332223b11e23d385259f9159c74200a6",
+}
 CLIENT_SHA = "a6151511600efad2229d466fad6b5efecbb4df96ceaba997101543d3ec7fb089"
 LOCAL_HELP = ("Ask the user to run encryption on their own Windows or Linux machine with Python 3.13 "
               "and a trusted stdio MCP client. Use setup.py install --target local on that machine. "
@@ -57,35 +62,58 @@ def setup_machine(instance):
                   "Use Python 3.13 with -I -B. " + LOCAL_HELP)
     setup_require(re.fullmatch("[a-z][a-z0-9_-]{0,23}", instance), "Choose a simple lowercase instance name.")
     setup_require(not os.getenv("SSLKEYLOGFILE"), "Disable TLS key logging before setup.")
+    install_home = os.getenv("MYAIGUY_INSTALL_HOME") if sys.platform == "linux" else None
     if sys.platform == "linux":
         setup_require(0 != os.getuid() == os.geteuid() and os.getgid() == os.getegid(),
                       "Use a dedicated non-root Linux account. " + LOCAL_HELP)
         import resource
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-        home, kit = Path.home(), "myaiguy-inbox-cloud.zip"
+        home = Path.home() if install_home is None else Path(install_home)
+        kit = "myaiguy-inbox-cloud.zip"
     elif sys.platform == "win32":
         home, kit = Path(os.environ["LOCALAPPDATA"]), "myaiguy-inbox-mcp.zip"
         setup_require(re.fullmatch("[A-Za-z]:", home.drive), LOCAL_HELP)
     else:
         raise SetupError(LOCAL_HELP)
-    setup_check_path(home)
+    if install_home is None:
+        setup_check_path(home)
+    else:
+        # An invalid persistent volume must never silently fall back to ephemeral HOME.
+        try:
+            setup_require(home.anchor == "/" and home.name and str(home) == install_home.rstrip("/"))
+            setup_check_path(home, private=True)
+            setup_require(stat.S_IMODE(home.lstat().st_mode) == 0o700)
+        except (OSError, ValueError, SetupError):
+            raise SetupError("MYAIGUY_INSTALL_HOME must be an existing absolute directory owned by "
+                             "this account, with mode 0700, safe parents and no symlinks.") from None
     return home / ("MyAIGuyInboxLink-" + instance), kit
 
 
 def setup_download(kit):
     problem = "The official sender download could not be verified. Stop and get the current setup.py."
+    setup_require(kit in KIT_HASHES, problem)
     try:
-        conn = HTTPSConnection("myaiguy.com", timeout=35)
+        conn = inbox_https("myaiguy.com", timeout=35)
         try:
             conn.request("GET", "/inbox/" + kit, headers={"User-Agent": "MyAIGuy-Inbox-Setup/1"})
             reply = conn.getresponse()
-            setup_require(reply.status == 200, problem)
+            setup_require(reply.status == 200, f"Sender download failed (HTTP {reply.status}). No redirects allowed.")
             data = reply.read(512001)
         finally:
             conn.close()
         setup_require(len(data) <= 512000 and hmac.compare_digest(
             hashlib.sha256(data).hexdigest(), KIT_HASHES[kit]), problem)
         return data
+    except SetupError:
+        raise
+    except ProxyConfigurationError:
+        raise SetupError("Check the host proxy settings and HTTPS proxy support in Python.") from None
+    except socket.gaierror:
+        raise SetupError("Sender download failed during name resolution. Check the runtime proxy and DNS.") from None
+    except ssl.SSLError:
+        raise SetupError("Sender download failed TLS verification or negotiation. Check the trusted CA configuration.") from None
+    except OSError:
+        raise SetupError("Cannot reach the sender download. Check proxy access and verified HTTPS.") from None
     except Exception:
         raise SetupError(problem) from None
 
@@ -108,7 +136,10 @@ def setup_files(root, kit):
     setup_check_path(path, private=True, directory=False)
     setup_require(path.stat().st_size <= 512000)
     data = path.read_bytes()
-    setup_require(hmac.compare_digest(hashlib.sha256(data).hexdigest(), KIT_HASHES[kit]))
+    digest = hashlib.sha256(data).hexdigest()
+    current = hmac.compare_digest(digest, KIT_HASHES[kit])
+    setup_require(current or ((root / "installed").is_file()
+                              and hmac.compare_digest(digest, PREVIOUS_INSTALLS.get(kit, ""))))
     with ZipFile(BytesIO(data)) as bundle:
         expected = {n for n in bundle.namelist() if n.startswith("sender/")}
         setup_require({str(p.relative_to(root)).replace("\\", "/") for p in (root / "sender").iterdir()}
@@ -118,6 +149,7 @@ def setup_files(root, kit):
             setup_check_path(file, private=True, directory=False)
             setup_require(file.stat().st_size == bundle.getinfo(name).file_size
                           and file.read_bytes() == bundle.read(name))
+    return current
 
 
 def setup_install(root, kit, target, persistent):
@@ -129,7 +161,7 @@ def setup_install(root, kit, target, persistent):
         mode = root / "installed"
         setup_require(mode.is_file() and mode.read_text() == target,
                       "Existing installation preserved. Use a fresh --instance name for a different setup.")
-        setup_files(root, kit)
+        setup_require(setup_files(root, kit), "Preserved a previous sender. Use a new --instance for proxy support.")
         return
     setup_require(shutil.disk_usage(root.parent).free >= 256 * 1024 * 1024,
                   "Allow 256 MiB of free disk space for installation. " + LOCAL_HELP)
@@ -216,22 +248,31 @@ def setup_main():
     # Accept only known actions. Do not echo unrecognized arguments or input.
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.error = lambda *_: (_ for _ in ()).throw(SetupError("Check the command. Never put links in arguments."))
-    parser.add_argument("action", choices=["check", "install", "request", "pair-encrypted",
+    parser.add_argument("action", choices=["check", "check-download", "install", "request", "pair-encrypted",
                                            "pair", "finish", "_prepare"])
     parser.add_argument("--instance", default="main")
     parser.add_argument("--target", choices=["cloud", "local"])
     parser.add_argument("--persistent", action="store_true")
     args = parser.parse_args()
     root, kit = setup_machine(args.instance)
+    if args.action == "check-download":
+        data = setup_download(kit)
+        print(json.dumps({"kit": kit, "verified": True, "bytes": len(data),
+                          "route": inbox_route("myaiguy.com")}))
+        return 0
     if args.action == "check":
         import importlib.util
         available = all(importlib.util.find_spec(m) for m in ("venv", "ensurepip", "ssl"))
         setup_require(available and os.access(root.parent, os.W_OK), LOCAL_HELP)
         print(json.dumps({"platform": sys.platform, "python": "3.13",
+                          "kit": kit, "downloadRoute": inbox_route("myaiguy.com"),
+                          "authRoute": inbox_route("identitytoolkit.googleapis.com"),
                           "cloudCandidate": sys.platform == "linux", "localCandidate": True,
+                          "installHome": "MYAIGUY_INSTALL_HOME" if sys.platform == "linux" and
+                                         "MYAIGUY_INSTALL_HOME" in os.environ else "default",
                           "existingDirectory": os.path.lexists(root),
                           "pairing": {"loggedInput": ["request", "pair-encrypted"], "privateInput": ["pair"]},
-                          "confirm": ["trusted private account", "durable home", "MCP stdio",
+                          "confirm": ["trusted private account", "durable installation directory", "MCP stdio",
                                       "outbound HTTPS", "cloud schedule", "no new charges"],
                           "fallback": LOCAL_HELP}))
         return 0
@@ -274,6 +315,151 @@ def setup_main():
                   "--profile", profile], "env": env}
         print(json.dumps({"mcpServers": {"myaiguy-inbox-" + profile: config}}, indent=2))
     return 0
+
+
+"""Verified HTTPS, optionally through the host's CONNECT proxy. No redirects or direct fallback."""
+import base64
+from http.client import HTTPSConnection
+import os
+import re
+import ssl
+from urllib.parse import unquote_to_bytes, urlsplit
+from urllib.request import getproxies_environment, proxy_bypass_environment
+
+
+class ProxyConfigurationError(ValueError):
+    """Safe to classify without printing proxy URLs or credentials."""
+
+
+def _inbox_proxy(host):
+    env = getproxies_environment()
+    value = env.get("https") or env.get("all")
+    if not value or proxy_bypass_environment(host + ":443", env):
+        return None
+    try:
+        if (len(value) > 8192 or re.search(r"[\x00-\x20\x7f\\?#]", value)
+                or re.search(r"%(?![0-9a-fA-F]{2})", value)):
+            raise ValueError()
+        address = urlsplit(value if "://" in value else "http://" + value)
+        if (address.scheme not in ("http", "https") or not address.hostname
+                or address.path not in ("", "/") or address.port == 0
+                or "%" in address.hostname or address.netloc.endswith(":")
+                or address.netloc.count("@") > 1):
+            raise ValueError()
+        headers = {}
+        if address.username is not None:
+            user = unquote_to_bytes(address.username)
+            password = unquote_to_bytes(address.password or "")
+            if b":" in user or not (user or password):
+                raise ValueError()
+            auth = base64.b64encode(user + b":" + password).decode("ascii")
+            headers["Proxy-Authorization"] = "Basic " + auth
+        port = address.port or (443 if address.scheme == "https" else 80)
+        return address.scheme, address.hostname, port, headers
+    except (ValueError, UnicodeError):
+        raise ProxyConfigurationError("Check HTTPS_PROXY, ALL_PROXY and NO_PROXY.") from None
+
+
+def inbox_route(host):
+    proxy = _inbox_proxy(host)
+    return proxy[0] + "-connect" if proxy else "direct"
+
+
+def _inbox_tls():
+    if os.getenv("SSLKEYLOGFILE"):
+        raise ProxyConfigurationError("Disable TLS key logging.")
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return context
+
+
+def _inbox_urllib3():
+    # The installed sender pins urllib3. Before installation, Python 3.13 may only
+    # have pip or its bundled wheel. Never fetch a library to initialize the proxy.
+    try:
+        import urllib3
+        return urllib3
+    except ModuleNotFoundError as problem:
+        if problem.name != "urllib3":
+            raise
+    try:
+        from pip._vendor import urllib3
+        return urllib3
+    except ModuleNotFoundError as problem:
+        if problem.name != "pip":
+            raise
+    import ensurepip
+    import sys
+    if not sys.flags.isolated:
+        raise ImportError()
+    with ensurepip._get_pip_whl_path_ctx() as wheel:
+        sys.path.insert(0, str(wheel))
+        try:
+            from pip._vendor import urllib3
+            return urllib3
+        finally:
+            sys.path.pop(0)
+
+
+class _TLSProxyTunnel:
+    """Use a verified outer TLS connection as well as TLS to the destination."""
+
+    def __init__(self, host, timeout, proxy):
+        try:
+            urllib3 = _inbox_urllib3()
+        except (ImportError, AttributeError, OSError):
+            raise ProxyConfigurationError("An HTTPS proxy needs urllib3 or a Python with pip.") from None
+        _, name, port, auth = proxy
+        authority = f"[{name}]" if ":" in name else name
+        self._url = "https://" + host
+        self._response = None
+        self._pool = urllib3.ProxyManager(
+            f"https://{authority}:{port}", proxy_headers=auth, proxy_ssl_context=_inbox_tls(),
+            ssl_context=_inbox_tls(), cert_reqs=ssl.CERT_REQUIRED, use_forwarding_for_https=False,
+            timeout=timeout, retries=False)
+
+    def request(self, method, path, body=None, headers=None):
+        if not path.startswith("/") or path.startswith("//"):
+            raise ValueError("Expected a relative HTTPS request path.")
+        try:
+            self._response = self._pool.request(
+                method, self._url + path, body=body, headers={"Accept-Encoding": "identity", **(headers or {})},
+                preload_content=False, decode_content=False, redirect=False, retries=False)
+            self.status = self._response.status
+        except Exception:
+            raise OSError("Verified HTTPS tunnel failed.") from None
+
+    def getresponse(self):
+        return self
+
+    def getheader(self, name, default=None):
+        return self._response.headers.get(name, default)
+
+    def read(self, limit):
+        try:
+            return self._response.read(limit, decode_content=False)
+        except Exception:
+            raise OSError("Could not read the HTTPS response.") from None
+
+    def close(self):
+        if self._response is not None:
+            self._response.close()
+        self._pool.clear()
+
+
+def inbox_https(host, timeout):
+    """The caller selects the fixed service host. Only the proxy resolves tunneled destinations."""
+    proxy = _inbox_proxy(host)
+    if proxy and proxy[0] == "https":
+        return _TLSProxyTunnel(host, timeout, proxy)
+    if proxy:
+        _, name, port, auth = proxy
+        conn = HTTPSConnection(name, port, timeout=timeout, context=_inbox_tls())
+        conn.set_tunnel(host, 443, headers=auth)
+    else:
+        conn = HTTPSConnection(host, timeout=timeout, context=_inbox_tls())
+    conn.set_debuglevel(0)
+    return conn
 
 
 # Private setup operations. The verified kit retains the invitation, keys and grants.
@@ -704,6 +890,8 @@ if __name__ == "__main__":
         sys.exit(setup_main())
     except SetupError as problem:
         print(str(problem), file=sys.stderr)
+    except ProxyConfigurationError:
+        print("Check the sender host's proxy and TLS configuration.", file=sys.stderr)
     except (Exception, KeyboardInterrupt):
         print("Setup did not finish. Check the host, protected storage, link expiry and phone approval. "
               "Keep existing connections. If cloud setup is unavailable, run encryption locally on your "

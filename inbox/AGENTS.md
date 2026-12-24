@@ -10,7 +10,15 @@ The private link has the form `https://myaiguy.com/inbox/connect.html#v1.<privat
 
 ## Choose a host
 
-Prefer the assistant’s existing trusted Linux cloud environment with Python 3.13, private durable storage, outbound HTTPS, MCP stdio and scheduled tasks. Use only existing free resources. Confirm that the user account’s private home directory persists between jobs and restarts. The installer saves configuration there. An ephemeral `$HOME` needs durable private storage before setup. Do not enable billing or create a subscription.
+Prefer the assistant’s existing trusted Linux cloud environment with Python 3.13, private durable storage, outbound HTTPS, MCP stdio and scheduled tasks. Use only existing free resources. Do not enable billing or create a subscription.
+
+If `$HOME` is temporary, set `MYAIGUY_INSTALL_HOME` for every setup command to the same existing absolute path on a verified persistent volume. Use an owner-only directory (0700) with safe parents and no symlinks, outside shared workspaces. The installer creates a separate subdirectory for each instance. Confirm it persists across restarts and supports execution, locks and atomic writes. Never move a live sender to another host or copy its keys.
+
+## Networks that require a proxy
+
+Use the current installer and sender 0.2.2. Preserve the host’s `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY` settings, including lowercase equivalents. HTTP and HTTPS proxies use CONNECT. The proxy resolves the destination name, so a direct DNS failure alone does not rule out a cloud install. Leave TLS and hostname verification on. Never print proxy URLs, export credentials into a command, or store them in the generated client JSON.
+
+The MCP launcher and scheduled jobs must also inherit the runtime’s proxy settings securely. Some launchers filter the environment. Use the host’s native secure environment passthrough. If unavailable, stop and report the limitation. Do not silently switch to a local machine.
 
 If the host cannot meet these requirements, explain how to run setup locally on the user’s Windows or Linux machine with their consent. Never request computer control, credentials or keys. Local sending requires that machine to be on.
 
@@ -22,9 +30,10 @@ Run each command separately and stop on errors. Check the environment first.
 
 ```sh
 python3.13 -I -B setup.py check
+python3.13 -I -B setup.py check-download
 ```
 
-The check alone cannot establish persistence. If an installation exists, preserve it. For a distinct new assistant, use a unique `--instance` name consistently across all commands. On a confirmed persistent cloud host, install once.
+The first check shows the storage choice and network route without printing secrets. The second fetches and verifies the public kit in memory without pairing or installing. It does not test private delivery. If direct DNS fails and the route says `direct`, check environment inheritance and NO_PROXY before proceeding. If an installation exists or an earlier attempt left a partial directory, preserve it and use a unique `--instance` consistently across all commands. On a confirmed persistent cloud host, install once.
 
 ```sh
 python3.13 -I -B setup.py install --target cloud --persistent

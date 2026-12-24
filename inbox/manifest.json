@@ -1,6 +1,6 @@
 {
   "name": "MyAIGuy Inbox",
-  "version": 2,
+  "version": 3,
   "instructions": "https://myaiguy.com/inbox/AGENTS.md",
   "guide": {
     "type": "http",
@@ -13,8 +13,19 @@
   },
   "sender": {
     "transport": "stdio",
+    "version": "0.2.2",
     "python": "3.13",
     "minimumPhoneForLink": "0.12.4",
+    "network": {
+      "proxy": [
+        "HTTPS_PROXY",
+        "ALL_PROXY"
+      ],
+      "bypass": "NO_PROXY",
+      "inheritAtRuntime": true,
+      "logProxyValues": false,
+      "verifyTLS": true
+    },
     "pairing": "private-stdin",
     "offerSeconds": 600,
     "requiresPhoneApproval": true,
@@ -30,9 +41,10 @@
     },
     "cloud": {
       "platform": "linux",
+      "installationDirectoryEnv": "MYAIGUY_INSTALL_HOME",
       "requires": [
         "dedicated non-root account",
-        "durable private home",
+        "durable private install directory",
         "MCP stdio",
         "outbound HTTPS",
         "encrypted reply or confidential stdin",
@@ -51,6 +63,9 @@
     "commands": {
       "check": [
         "check"
+      ],
+      "checkDownload": [
+        "check-download"
       ],
       "installCloud": [
         "install",
@@ -96,7 +111,7 @@
   "artifacts": {
     "setup.py": {
       "url": "https://myaiguy.com/inbox/setup.py",
-      "sha256": "29692db50e69b974edcc8aca788a9bc6488f8f4a4b773fc54aa53155b9130868"
+      "sha256": "7f25921bea82d8dc3f2874164590b34255a38677b48b3ce9a69fc6ce9ad4a14c"
     },
     "mcp.json": {
       "url": "https://myaiguy.com/inbox/mcp.json",
@@ -104,11 +119,11 @@
     },
     "myaiguy-inbox-mcp.zip": {
       "url": "https://myaiguy.com/inbox/myaiguy-inbox-mcp.zip",
-      "sha256": "9bc16221f15bc4c514c1fe8fa6a958c6332223b11e23d385259f9159c74200a6"
+      "sha256": "86a2873d167e63583705f1ce3ce8b97aa5e4726412359161d69285cc436028cf"
     },
     "myaiguy-inbox-cloud.zip": {
       "url": "https://myaiguy.com/inbox/myaiguy-inbox-cloud.zip",
-      "sha256": "bee165b3b40ac8420289111a7831de500d50c7e5c7d07063f5c8561916948779"
+      "sha256": "f758283b51cec16a17741b3f46ce57c4be8838a65da8674cec60363882fa5318"
     }
   }
 }
