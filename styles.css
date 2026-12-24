@@ -127,6 +127,13 @@ a:focus-visible {
   text-underline-offset: 0.28em;
 }
 
+.site-header nav .inbox-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--accent);
+}
+
 .site-header nav a:hover, .site-footer a:not(.brand):hover {
   color: var(--accent-light);
   text-decoration: underline;
@@ -451,7 +458,7 @@ h2 {
   }
 }
 
-@media (max-width: 30rem) {
+@media (max-width: 33rem) {
   .header-inner {
     flex-wrap: wrap;
     gap: 0.2rem 0.6rem;
@@ -459,6 +466,9 @@ h2 {
   }
 
   .site-header nav {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.65rem;
   }
 }
@@ -471,6 +481,10 @@ h2 {
   .header-inner .brand {
     gap: 0.5rem;
     font-size: 1.125rem;
+  }
+
+  .site-header nav a {
+    font-size: 0.85rem;
   }
 }
 
