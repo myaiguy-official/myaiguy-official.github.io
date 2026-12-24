@@ -53,12 +53,15 @@
           <p>Use an approved private sender for delivery. Never share messages, invitations or credentials with the guide.</p>
         </div>
         <div class="actions">
-          <a class="primary" href="./myaiguy-inbox-mcp.zip" download>
-            <svg aria-hidden="true"><use href="#download"/></svg>Download sender kit
+          <a class="primary" href="./myaiguy-inbox-cloud.zip" download>
+            <svg aria-hidden="true"><use href="#download"/></svg>Linux cloud kit
           </a>
-          <a class="secondary" href="#setup">Sender setup <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="secondary" href="./myaiguy-inbox-mcp.zip" download>
+            <svg aria-hidden="true"><use href="#download"/></svg>Windows kit
+          </a>
         </div>
-        <p class="requirements">Sender v0.2.1 · Windows · Python 3.13 <span>·</span> <a href="./SHA256SUMS.txt">Kit checksum (SHA-256)</a></p>
+        <p class="requirements">Send with your PC off using your own Linux host. <a href="#setup">Sender setup</a><br>
+          <a href="./cloud-SHA256SUMS.txt">Linux SHA-256</a> <span>·</span> <a href="./SHA256SUMS.txt">Windows SHA-256</a></p>
       </div>
       <img class="illustration" src="./relay.svg" width="568" height="448" alt="">
     </div>
@@ -71,9 +74,11 @@
       <div class="guide">
         <ol>
           <li>
-            <h3>Set up the sender on Windows</h3>
+            <h3>Choose where your sender runs</h3>
             <p>Already connected? Keep your private sender URL and settings unchanged. If you have a sender to connect, <a href="#connect-client">skip to step 2</a>.</p>
-            <p>Verify the <a href="./SHA256SUMS.txt">checksum</a> and extract the ZIP to <code>C:\MyAIGuyInbox</code>. Ask your Inbox administrator for <code>public-client.json</code> and save it in the <code>sender</code> folder.</p>
+            <p>Both kits need Python 3.13 and the v0.2.1 <code>public-client.json</code> from your Inbox administrator.</p>
+            <p id="linux"><strong>Linux cloud</strong> — Use an existing Linux host you control with a protected key file and a private, persistent POSIX disk. Verify the <a href="./cloud-SHA256SUMS.txt">Linux checksum</a> and follow the <a href="./myaiguy-inbox-cloud.zip" download>cloud kit</a> instructions. The kit does not provide hosting or start a subscription.</p>
+            <p id="windows"><strong>Windows</strong> — Verify the <a href="./SHA256SUMS.txt">Windows checksum</a> and extract the <a href="./myaiguy-inbox-mcp.zip" download>Windows kit</a> to <code>C:\MyAIGuyInbox</code>. Save <code>public-client.json</code> in the <code>sender</code> folder.</p>
             <p>Install Python 3.13 with the <code>py</code> launcher. Open PowerShell in the extracted folder and run this command.</p>
             <div class="command">
               <code id="install">.\install.ps1</code>
@@ -84,12 +89,14 @@
           </li>
           <li id="connect-client">
             <h3>Add the private sender to your MCP client</h3>
-            <p><strong>Local (stdio)</strong> — Merge the entry printed by the installer into your client’s MCP settings and restart the client.</p>
-            <a class="config-link" href="#client-config">View local configuration</a>
+            <p><strong>Linux (stdio)</strong> — Configure the MCP client on your host to launch the cloud sender. Run your assistant’s schedule there so it works with your PC off.</p>
+            <p><strong>Windows (stdio)</strong> — Merge the entry printed by the installer into your client’s MCP settings and restart the client.</p>
+            <a class="config-link" href="#client-config">View Windows configuration</a>
             <p><strong>Private (Streamable HTTP)</strong> — Use only your administrator’s verified private endpoint. Save its bearer token in that connection’s secure settings.</p>
           </li>
           <li>
             <h3>Approve on your phone</h3>
+            <p>Approve each new sender separately. Never transfer private keys between senders. Run each schedule in one place only.</p>
             <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup prompt</strong>. Paste it only in a trusted private chat with the private sender connected.</p>
             <p>Compare all three code groups. If they match, tap <strong>Approve assistant → Copy approval prompt</strong> and send it in the same chat.</p>
           </li>
@@ -97,7 +104,7 @@
         <div id="client-config">
           <div class="editor">
             <div class="bar">
-              <h3><svg aria-hidden="true"><use href="#terminal"/></svg>Local configuration</h3>
+              <h3><svg aria-hidden="true"><use href="#terminal"/></svg>Windows config</h3>
               <button type="button" data-copy="config" aria-label="Copy JSON configuration" hidden>
                 <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy JSON</span>
               </button>
@@ -178,11 +185,11 @@
         </details>
         <details>
           <summary>Does the computer need to stay on?</summary>
-          <p>The public guide works with your PC off. A Windows sender needs its computer on when it submits an update. To send with all PCs off, use an approved sender hosted in your assistant’s cloud. After submission, delivery and notifications continue independently.</p>
+          <p>The <a href="#linux">Linux cloud sender</a> works with your PC off when the assistant and sender run on your host. A Windows sender needs its computer on when it submits an update. After submission, delivery and notifications continue independently.</p>
         </details>
         <details>
           <summary>Where do I get the public client file?</summary>
-          <p>Ask your Inbox administrator for the 0.2.1 <code>public-client.json</code>. When upgrading, use a fresh kit folder and keep the same Windows account and profile. Keep this file private. Never paste credentials, private keys or recovery codes into chat.</p>
+          <p>Ask your Inbox administrator for the 0.2.1 <code>public-client.json</code>. When upgrading on Windows, use a fresh kit folder and keep the same Windows account and profile. Keep this file private. Never paste credentials, private keys or recovery codes into chat.</p>
         </details>
         <details>
           <summary>How do I disconnect an assistant?</summary>
