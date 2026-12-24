@@ -51,7 +51,7 @@ nav a:hover, .secondary:hover { color: var(--aqua); }
 .home-link svg { transform: rotate(90deg); }
 nav .home-link { border-left: 1px solid #b4deff42; padding: 0 0 0 1.5rem; }
 .hero { display: grid; grid-template-columns: 53% 47%; align-items: center; }
-.intro { padding-block: clamp(4rem, 6.3vw, 5.6rem); position: relative; z-index: 1; }
+.intro { padding-block: clamp(3rem, 4.6vw, 4.3rem); position: relative; z-index: 1; min-width: 0; }
 .eyebrow {
   display: flex;
   align-items: center;
@@ -79,10 +79,28 @@ p, dd { font-weight: 420; color: var(--muted); line-height: 1.62; text-wrap: pre
 .hero p { max-width: 30rem; font-size: 1.16rem; color: #c0d2e5; }
 .hero .requirements { font-weight: 475; font-size: .865rem; margin-top: 1rem; color: #aec2d8; }
 .requirements span { margin-inline: .35rem; }
-.requirements a, li p a { text-decoration: underline; text-underline-offset: .2em; }
+.requirements a, li p a, details a { text-decoration: underline; text-underline-offset: .2em; }
 .requirements a:hover { color: var(--aqua); }
-li p a { color: var(--teal); }
-.actions { margin-top: 2.2rem; gap: 1.85rem; }
+li p a, details a { color: var(--teal); }
+.public-guide { margin-top: 1.75rem; max-width: 32rem; scroll-margin-top: 1rem; }
+.guide-label, .endpoint { display: flex; align-items: center; justify-content: space-between; }
+.guide-label { flex-wrap: wrap; gap: .2rem .8rem; color: #bcd3e6; font-size: .82rem; }
+.guide-label strong { color: var(--aqua); font-size: .9rem; }
+.endpoint {
+  gap: .55rem;
+  margin: .55rem 0 .65rem;
+  padding: .4rem .45rem .4rem 1rem;
+  border: 1px solid #457a93;
+  border-radius: 11px;
+  background: #06192dcc;
+}
+.endpoint code { color: #f1fbff; font-size: .95rem; user-select: all; overflow-wrap: anywhere; }
+.endpoint button:not([hidden]) { flex: none; min-height: 40px; color: #d8fbff; background: #153c50; border-color: #3b7185; }
+.endpoint button:hover, .endpoint button.copied { color: var(--aqua); border-color: var(--aqua); }
+.hero .public-guide p { max-width: none; font-size: .865rem; line-height: 1.55; }
+.public-guide p + p { margin-top: .3rem; }
+.public-guide p code { color: #e4f5ff; }
+.actions { margin-top: 1.65rem; gap: 1.85rem; flex-wrap: wrap; }
 .primary, .secondary {
   display: inline-flex;
   align-items: center;
@@ -209,6 +227,8 @@ footer svg { transform: rotate(180deg); }
   .illustration { width: 126%; margin-left: -12%; }
   .hero p { font-size: 1.05rem; }
   .actions { gap: 1.3rem; }
+  .endpoint { padding-left: .75rem; }
+  .endpoint code { font-size: .86rem; }
   pre { font-size: .835rem; padding: 1.35rem; }
 }
 @media (max-width: 760px) {
@@ -219,7 +239,7 @@ footer svg { transform: rotate(180deg); }
   nav { font-size: .85rem; gap: 1.05rem; }
   nav .home-link { display: none; }
   .hero, .guide, .reference { display: block; }
-  .intro { padding: 3.2rem 0 0; }
+  .intro { padding: 2.3rem 0 0; }
   .hero p { max-width: 27rem; font-size: 1.04rem; }
   h1 { font-size: clamp(2rem, 9.02vw, 3.5rem); margin-block: 1.2rem 1rem; }
   .illustration { display: block; width: min(100%, 380px); margin: -1% auto 0; }
@@ -227,6 +247,8 @@ footer svg { transform: rotate(180deg); }
   .primary, .secondary { font-size: .93rem; min-height: 49px; gap: .45rem; }
   .primary { padding-inline: 1rem; }
   .hero .requirements { margin-top: .85rem; }
+  .public-guide { margin-top: 1.3rem; }
+  .hero .public-guide p { font-size: .83rem; }
   .guide { margin-top: 2rem; }
   li { padding-left: 2.7rem; padding-bottom: 1.8rem; }
   li::before { width: 30px; height: 30px; }
@@ -247,6 +269,8 @@ footer svg { transform: rotate(180deg); }
   header img { width: 31px; height: 31px; }
   nav { gap: .76rem; font-size: .8rem; }
   .actions { gap: 1.05rem; }
+  .endpoint code { font-size: .79rem; }
+  .endpoint button svg { display: none; }
   .primary, .secondary { font-size: .85rem; }
   .bar h3 svg { display: none; }
   button:not([hidden]) { padding-inline: .54rem; font-size: .78rem; }
@@ -258,6 +282,9 @@ footer svg { transform: rotate(180deg); }
   h1 { font-size: 8.9vw; }
   .primary { padding-inline: .7rem; }
   .secondary svg { display: none; }
+  .endpoint { flex-wrap: wrap; justify-content: center; padding: .6rem; }
+  .endpoint button:not([hidden]) { width: 100%; }
+  .actions { gap: .8rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }

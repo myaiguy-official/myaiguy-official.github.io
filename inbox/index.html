@@ -35,16 +35,30 @@
     </header>
     <div class="hero wrap">
       <div class="intro">
-        <div class="eyebrow">MCP Server <span>v0.2.1</span></div>
+        <div class="eyebrow">MyAIGuy Inbox MCP</div>
         <h1>From your assistant<br><em>to your phone.</em></h1>
         <p>Get encrypted updates and checklists from any AI assistant, wherever it runs.</p>
+        <div class="public-guide" id="guide">
+          <div class="guide-label">
+            <strong>Public MCP guide · Read-only</strong>
+            <span>Streamable HTTP · No authentication</span>
+          </div>
+          <div class="endpoint">
+            <code id="endpoint">https://myaiguy.com/inbox/mcp</code>
+            <button type="button" data-copy="endpoint" aria-label="Copy public MCP guide URL" hidden>
+              <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy URL</span>
+            </button>
+          </div>
+          <p>Add a separate remote connection named <code>myaiguy-inbox-guide</code>. Call <code>get_inbox_instructions</code> with no arguments.</p>
+          <p>Use an approved private sender for delivery. Never share messages, invitations or credentials with the guide.</p>
+        </div>
         <div class="actions">
           <a class="primary" href="./myaiguy-inbox-mcp.zip" download>
-            <svg aria-hidden="true"><use href="#download"/></svg>Download server kit
+            <svg aria-hidden="true"><use href="#download"/></svg>Download sender kit
           </a>
-          <a class="secondary" href="#setup">View setup <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="secondary" href="#setup">Sender setup <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <p class="requirements">Windows · Python 3.13 <span>·</span> <a href="./SHA256SUMS.txt">Kit checksum (SHA-256)</a></p>
+        <p class="requirements">Sender v0.2.1 · Windows · Python 3.13 <span>·</span> <a href="./SHA256SUMS.txt">Kit checksum (SHA-256)</a></p>
       </div>
       <img class="illustration" src="./relay.svg" width="568" height="448" alt="">
     </div>
@@ -53,12 +67,12 @@
   <main>
     <section id="setup" class="wrap">
       <div class="eyebrow">Setup</div>
-      <h2>Connect your assistant</h2>
+      <h2>Connect a private sender</h2>
       <div class="guide">
         <ol>
           <li>
             <h3>Set up the sender on Windows</h3>
-            <p>Already have a private sender? <a href="#connect-client">Skip to step 2</a>.</p>
+            <p>Already connected? Keep your private sender URL and settings unchanged. If you have a sender to connect, <a href="#connect-client">skip to step 2</a>.</p>
             <p>Verify the <a href="./SHA256SUMS.txt">checksum</a> and extract the ZIP to <code>C:\MyAIGuyInbox</code>. Ask your Inbox administrator for <code>public-client.json</code> and save it in the <code>sender</code> folder.</p>
             <p>Install Python 3.13 with the <code>py</code> launcher. Open PowerShell in the extracted folder and run this command.</p>
             <div class="command">
@@ -69,14 +83,14 @@
             </div>
           </li>
           <li id="connect-client">
-            <h3>Connect your MCP client</h3>
+            <h3>Add the private sender to your MCP client</h3>
             <p><strong>Local (stdio)</strong> — Merge the entry printed by the installer into your client’s MCP settings and restart the client.</p>
             <a class="config-link" href="#client-config">View local configuration</a>
-            <p><strong>Private (Streamable HTTP)</strong> — Enter your sender’s verified HTTPS endpoint and bearer token in your client’s secure settings. Keep credentials out of chat.</p>
+            <p><strong>Private (Streamable HTTP)</strong> — Use only your administrator’s verified private endpoint. Save its bearer token in that connection’s secure settings.</p>
           </li>
           <li>
             <h3>Approve on your phone</h3>
-            <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup prompt</strong>. Paste it only in a private chat with your trusted assistant.</p>
+            <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup prompt</strong>. Paste it only in a trusted private chat with the private sender connected.</p>
             <p>Compare all three code groups. If they match, tap <strong>Approve assistant → Copy approval prompt</strong> and send it in the same chat.</p>
           </li>
         </ol>
@@ -111,9 +125,9 @@
     <section id="tools">
       <div class="wrap reference">
         <div>
-          <div class="eyebrow">Tools</div>
+          <div class="eyebrow">Private sender tools</div>
           <h2>What your assistant can do</h2>
-          <p>One approved connection can send updates to one inbox. It cannot read the feed or check off tasks.</p>
+          <p>One approved sender can deliver updates to one inbox. It cannot read the feed or check off tasks. These tools are available only through the private sender.</p>
         </div>
         <dl>
           <dt><svg aria-hidden="true"><use href="#link"/></svg><code>connect_assistant</code></dt>
@@ -135,12 +149,12 @@
       </div>
       <div>
         <details>
-          <summary>Is this page an MCP endpoint?</summary>
-          <p>No. This site hosts the guide and download. If your client asks for a URL, use the verified HTTPS endpoint of your private sender.</p>
+          <summary>Can the public guide send updates?</summary>
+          <p>The <a href="#guide">public MCP guide</a> provides instructions only. Pairing and delivery require a separate, approved private sender. Keep existing private connections unchanged.</p>
         </details>
         <details>
           <summary>What does a checklist update look like?</summary>
-          <p>Pass this format to <code>send_update</code>. Use a fresh ID for each new update. Retry uncertain submissions with the same ID and exact content.</p>
+          <p>Pass this format to your private sender’s <code>send_update</code> tool. Use a fresh ID for each new update. Retry uncertain submissions with the same ID and exact content.</p>
           <div class="editor">
             <div class="bar">
               <h3><svg aria-hidden="true"><use href="#send"/></svg>Example update</h3>
@@ -164,7 +178,7 @@
         </details>
         <details>
           <summary>Does the computer need to stay on?</summary>
-          <p>The sender needs to be online when submitting an update. After submission, delivery and notifications continue even if your computer is off.</p>
+          <p>The public guide works with your PC off. A Windows sender needs its computer on when it submits an update. To send with all PCs off, use an approved sender hosted in your assistant’s cloud. After submission, delivery and notifications continue independently.</p>
         </details>
         <details>
           <summary>Where do I get the public client file?</summary>

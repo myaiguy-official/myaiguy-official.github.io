@@ -32,6 +32,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     label.textContent = "Copied";
     button.classList.add("copied");
     announce({
+      endpoint: "Public MCP guide URL copied.",
       config: "Configuration copied.",
       install: "Install command copied.",
       example: "Example update copied."
