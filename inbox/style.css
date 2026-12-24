@@ -78,9 +78,9 @@ h1 em { color: var(--aqua); font-style: normal; }
 p, dd { font-weight: 420; color: var(--muted); line-height: 1.62; text-wrap: pretty; }
 .hero p { max-width: 30rem; font-size: 1.16rem; color: #c0d2e5; }
 .hero .requirements { font-weight: 475; font-size: .865rem; margin-top: 1rem; color: #aec2d8; }
-.requirements span { margin-inline: .35rem; }
-.requirements a, li p a, details a { text-decoration: underline; text-underline-offset: .2em; }
-.requirements a:hover { color: var(--aqua); }
+.requirements b { color: #e4f5ff; font-weight: 610; }
+.public-guide a, li p a, details a { text-decoration: underline; text-underline-offset: .2em; }
+.public-guide a:hover { color: var(--aqua); }
 li p a, details a { color: var(--teal); }
 .public-guide { margin-top: 1.75rem; max-width: 32rem; scroll-margin-top: 1rem; }
 .guide-label, .endpoint { display: flex; align-items: center; justify-content: space-between; }
@@ -120,6 +120,27 @@ h3 { font-size: 1.17rem; font-weight: 660; letter-spacing: -.021em; }
 .guide, .reference { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2.5rem, 6vw, 5.5rem); }
 .guide { margin-top: 2.65rem; }
 .guide > *, .reference > * { min-width: 0; }
+.host {
+  align-self: start;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid #d4e5ec;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #eef8fa, #f3f7fe);
+}
+.host p { margin-top: .65rem; font-size: .96rem; }
+.host .note { margin: 1rem 0 0; font-size: .9rem; }
+.host h4 { font-size: .86rem; margin: 1rem 0 .45rem; }
+.host pre { padding: .9rem; background: #091a2f; border-radius: 10px; color: #e4f5ff; font-size: .82rem; }
+.host pre code { user-select: all; }
+.host details { margin-top: .95rem; border-top: 1px solid var(--line); }
+.host details[open] { padding-bottom: 1.1rem; }
+.host summary { color: var(--teal); padding-block: .95rem; }
+.host summary + p { margin-top: 0; }
+#manual { border-top: 1px solid var(--line); }
+#manual .primary { background: var(--teal); color: white; }
+#manual .primary:hover { background: #004f60; }
+#manual .secondary { color: var(--teal); }
+#manual .secondary:hover { text-decoration: underline; }
 ol { list-style: none; counter-reset: step; padding: 0; }
 li { position: relative; padding: 3px 0 2rem 3.25rem; counter-increment: step; }
 li:last-child { padding-bottom: 0; }
@@ -255,7 +276,7 @@ footer svg { transform: rotate(180deg); }
   li:not(:last-child)::after { left: 15px; top: 38px; }
   h3 { font-size: 1.09rem; }
   .config-link { display: inline-block; margin-top: .55rem; }
-  #client-config, .reference > :last-child { margin-top: 2rem; }
+  #client-config, .host, .reference > :last-child { margin-top: 2rem; }
   .editor { border-radius: 13px; }
   .bar { padding: .68rem .75rem .68rem 1rem; }
   .bar h3 { font-size: .89rem; gap: .36rem; }

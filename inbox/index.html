@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>MyAIGuy Inbox · Connect your AI assistant</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=inbox-guide-1">
-  <script data-cfasync="false" src="./copy.js?v=inbox-guide-1" defer></script>
+  <link rel="stylesheet" href="./style.css?v=inbox-link-1">
+  <script data-cfasync="false" src="./copy.js?v=inbox-link-1" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -38,6 +38,11 @@
         <div class="eyebrow">MyAIGuy Inbox MCP</div>
         <h1>From your assistant<br><em>to your phone.</em></h1>
         <p>Get encrypted updates and checklists from any AI assistant, wherever it runs.</p>
+        <div class="actions">
+          <a class="primary" href="#setup"><svg aria-hidden="true"><use href="#link"/></svg>Connect an assistant</a>
+          <a class="secondary" href="#manual">Manual kits <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <p class="requirements">In the Android app, tap <b>Connect an assistant → Copy setup link</b>.</p>
         <div class="public-guide" id="guide">
           <div class="guide-label">
             <strong>Public MCP guide · Read-only</strong>
@@ -49,19 +54,9 @@
               <svg aria-hidden="true"><use href="#copy"/></svg><span>Copy URL</span>
             </button>
           </div>
-          <p>Add a separate remote connection named <code>myaiguy-inbox-guide</code>. Call <code>get_inbox_instructions</code> with no arguments.</p>
-          <p>Use an approved private sender for delivery. Never share messages, invitations or credentials with the guide.</p>
+          <p>Optional · Add a separate remote connection named <code>myaiguy-inbox-guide</code>. Call <code>get_inbox_instructions</code> with no arguments. <a href="./mcp.json">MCP details</a></p>
+          <p>Keep setup links, messages and credentials out of the public guide.</p>
         </div>
-        <div class="actions">
-          <a class="primary" href="./myaiguy-inbox-cloud.zip" download>
-            <svg aria-hidden="true"><use href="#download"/></svg>Linux cloud kit
-          </a>
-          <a class="secondary" href="./myaiguy-inbox-mcp.zip" download>
-            <svg aria-hidden="true"><use href="#download"/></svg>Windows kit
-          </a>
-        </div>
-        <p class="requirements">Send with your PC off using your own Linux host. <a href="#setup">Sender setup</a><br>
-          <a href="./cloud-SHA256SUMS.txt">Linux SHA-256</a> <span>·</span> <a href="./SHA256SUMS.txt">Windows SHA-256</a></p>
       </div>
       <img class="illustration" src="./relay.svg" width="568" height="448" alt="">
     </div>
@@ -69,16 +64,64 @@
 
   <main>
     <section id="setup" class="wrap">
-      <div class="eyebrow">Setup</div>
-      <h2>Connect a private sender</h2>
+      <div class="eyebrow">Android 0.12.4</div>
+      <h2>Start with a private link</h2>
+      <div class="guide">
+        <ol>
+          <li>
+            <h3>Copy the link on your phone</h3>
+            <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup link</strong>. This public page has setup instructions and can’t identify your phone.</p>
+          </li>
+          <li>
+            <h3>Share it once in a trusted private chat</h3>
+            <p>Ask your assistant to follow the <a href="./AGENTS.md">setup instructions</a>. If it can’t handle the link privately, use local setup instead. <a href="./connect.html">How the link works</a></p>
+          </li>
+          <li>
+            <h3>Check all three code groups</h3>
+            <p>Compare the code your assistant shows with the one on your phone. Tap <strong>Approve assistant</strong> only if all three groups match. Your assistant finishes setup and can send a test if you ask.</p>
+          </li>
+        </ol>
+        <aside class="host">
+          <h3>Want to leave your PC off?</h3>
+          <p>Use your assistant’s existing free Linux cloud host if it supports Python 3.13, private persistent storage, MCP over stdio and scheduled tasks. Keep the schedule there too.</p>
+          <p>Otherwise, run setup yourself on Windows or Linux. Your machine must be on when sending. Keep control of your computer and your private keys.</p>
+          <details>
+            <summary>Run setup on your computer</summary>
+            <p>Use Python 3.13 and an MCP client that supports stdio. Save <a href="./setup.py" download>setup.py</a> in a private folder. Open a terminal there. Compare the first command’s SHA-256 result with the value for setup.py in the <a href="./manifest.json">manifest</a>. Stop if they differ.</p>
+            <p>Run one line at a time. Enter the setup link only at the hidden <code>pair</code> prompt. Never include it in a command.</p>
+            <h4>Windows · PowerShell</h4>
+            <pre><code>Get-FileHash .\setup.py -Algorithm SHA256</code>
+<code>py -3.13 -I -B setup.py check</code>
+<code>py -3.13 -I -B setup.py install --target local</code>
+<code>py -3.13 -I -B setup.py pair</code>
+<code>py -3.13 -I -B setup.py finish</code></pre>
+            <h4>Linux · Terminal</h4>
+            <pre><code>sha256sum setup.py</code>
+<code>python3.13 -I -B setup.py check</code>
+<code>python3.13 -I -B setup.py install --target local</code>
+<code>python3.13 -I -B setup.py pair</code>
+<code>python3.13 -I -B setup.py finish</code></pre>
+            <p>Check the code from <code>pair</code> on your phone. The <code>finish</code> command waits for approval and verifies the connection. Merge its named JSON entry into your MCP client’s existing settings. Your configuration stays in a private folder under your user account.</p>
+          </details>
+          <p class="note">Already connected? Keep your sender and schedule in place. Each new sender needs separate approval.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="manual" class="wrap">
+      <div class="eyebrow">Manual setup</div>
+      <h2>Private sender kits</h2>
+      <div class="actions">
+        <a class="primary" href="./myaiguy-inbox-cloud.zip" download><svg aria-hidden="true"><use href="#download"/></svg>Linux cloud kit</a>
+        <a class="secondary" href="./myaiguy-inbox-mcp.zip" download><svg aria-hidden="true"><use href="#download"/></svg>Windows kit</a>
+      </div>
       <div class="guide">
         <ol>
           <li>
             <h3>Choose where your sender runs</h3>
-            <p>Already connected? Keep your private sender URL and settings unchanged. If you have a sender to connect, <a href="#connect-client">skip to step 2</a>.</p>
-            <p>Both kits need Python 3.13 and the v0.2.1 <code>public-client.json</code> from your Inbox administrator.</p>
-            <p id="linux"><strong>Linux cloud</strong> — Use an existing Linux host you control with a protected key file and a private, persistent POSIX disk. Verify the <a href="./cloud-SHA256SUMS.txt">Linux checksum</a> and follow the <a href="./myaiguy-inbox-cloud.zip" download>cloud kit</a> instructions. The kit does not provide hosting or start a subscription.</p>
-            <p id="windows"><strong>Windows</strong> — Verify the <a href="./SHA256SUMS.txt">Windows checksum</a> and extract the <a href="./myaiguy-inbox-mcp.zip" download>Windows kit</a> to <code>C:\MyAIGuyInbox</code>. Save <code>public-client.json</code> in the <code>sender</code> folder.</p>
+            <p>Use these kits only for manual setup. Skip them if you used the <a href="#setup">private link installer</a>. Both kits need Python 3.13 and the v0.2.1 <code>public-client.json</code> from your Inbox administrator.</p>
+            <p id="linux"><strong>Linux cloud</strong> — Use a host you control with a protected key file and a private, persistent POSIX disk. Verify the <a href="./cloud-SHA256SUMS.txt">Linux SHA-256 checksum</a> and follow the kit instructions. Hosting is separate.</p>
+            <p id="windows"><strong>Windows</strong> — Verify the <a href="./SHA256SUMS.txt">Windows SHA-256 checksum</a> and extract the ZIP to <code>C:\MyAIGuyInbox</code>. Save <code>public-client.json</code> in the <code>sender</code> folder.</p>
             <p>Install Python 3.13 with the <code>py</code> launcher. Open PowerShell in the extracted folder and run this command.</p>
             <div class="command">
               <code id="install">.\install.ps1</code>
@@ -97,8 +140,7 @@
           <li>
             <h3>Approve on your phone</h3>
             <p>Approve each new sender separately. Never transfer private keys between senders. Run each schedule in one place only.</p>
-            <p>In MyAIGuy Inbox, tap <strong>Connect an assistant → Copy setup prompt</strong>. Paste it only in a trusted private chat with the private sender connected.</p>
-            <p>Compare all three code groups. If they match, tap <strong>Approve assistant → Copy approval prompt</strong> and send it in the same chat.</p>
+            <p>For older apps offering <strong>Copy setup prompt</strong>, follow the kit’s private pairing steps. For a new setup link, use the <a href="#setup">link installer</a>.</p>
           </li>
         </ol>
         <div id="client-config">

@@ -1,0 +1,98 @@
+{
+  "name": "MyAIGuy Inbox",
+  "version": 1,
+  "instructions": "https://myaiguy.com/inbox/AGENTS.md",
+  "guide": {
+    "type": "http",
+    "url": "https://myaiguy.com/inbox/mcp",
+    "transport": "streamable-http",
+    "authentication": "none",
+    "readOnly": true,
+    "tool": "get_inbox_instructions",
+    "arguments": {}
+  },
+  "sender": {
+    "transport": "stdio",
+    "python": "3.13",
+    "minimumPhoneForLink": "0.12.4",
+    "pairing": "private-stdin",
+    "offerSeconds": 600,
+    "requiresPhoneApproval": true,
+    "cloud": {
+      "platform": "linux",
+      "requires": [
+        "dedicated non-root account",
+        "durable private home",
+        "MCP stdio",
+        "outbound HTTPS",
+        "private stdin",
+        "cloud scheduling",
+        "existing no-cost capacity"
+      ]
+    },
+    "fallback": {
+      "platforms": [
+        "windows",
+        "linux"
+      ],
+      "action": "user-runs-local-encryption",
+      "machineOnlineDuringSend": true
+    },
+    "commands": {
+      "check": [
+        "check"
+      ],
+      "installCloud": [
+        "install",
+        "--target",
+        "cloud",
+        "--persistent"
+      ],
+      "installLocal": [
+        "install",
+        "--target",
+        "local"
+      ],
+      "pair": [
+        "pair"
+      ],
+      "finish": [
+        "finish"
+      ]
+    },
+    "commandPrefixes": {
+      "windows": [
+        "py",
+        "-3.13",
+        "-I",
+        "-B",
+        "setup.py"
+      ],
+      "linux": [
+        "python3.13",
+        "-I",
+        "-B",
+        "setup.py"
+      ]
+    },
+    "mergeExistingSettings": true
+  },
+  "artifacts": {
+    "setup.py": {
+      "url": "https://myaiguy.com/inbox/setup.py",
+      "sha256": "f403e66903bd7a09782d8f2bb199ab7823279c051e92f90979980d44e1b959a4"
+    },
+    "mcp.json": {
+      "url": "https://myaiguy.com/inbox/mcp.json",
+      "sha256": "99f4b779ee291d6b7d3ef77bdd5ebaa27225dfdef88a0a915830ced3d289716c"
+    },
+    "myaiguy-inbox-mcp.zip": {
+      "url": "https://myaiguy.com/inbox/myaiguy-inbox-mcp.zip",
+      "sha256": "9bc16221f15bc4c514c1fe8fa6a958c6332223b11e23d385259f9159c74200a6"
+    },
+    "myaiguy-inbox-cloud.zip": {
+      "url": "https://myaiguy.com/inbox/myaiguy-inbox-cloud.zip",
+      "sha256": "bee165b3b40ac8420289111a7831de500d50c7e5c7d07063f5c8561916948779"
+    }
+  }
+}
